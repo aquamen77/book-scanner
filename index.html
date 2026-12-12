@@ -119,6 +119,24 @@ input[type=text]{width:100%;min-height:46px;border:1.5px solid var(--line);borde
 .toolgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:9px;margin-top:12px}
 .toolgrid button{min-height:52px;font-size:.95rem;line-height:1.35}
 .toolgrid button.on{background:var(--gold);color:#3a2a00}
+.flatten-box{margin-top:14px;background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:18px;
+  padding:14px;color:#fff;box-shadow:var(--shadow)}
+#flattenBtn{background:var(--gold);color:#3a2a00;font-size:1.12rem;font-weight:900;min-height:60px;border-radius:16px}
+#perspBtn{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);min-height:60px;border-radius:16px}
+#perspBtn.on{background:#fff;color:var(--navy)}
+.flatten-box p{margin:.65rem 0 0;color:#cfe5f5;font-size:.88rem;line-height:1.75}
+/* Save sheet (iOS fallback when file sharing is unavailable) */
+#saveSheet{position:fixed;inset:0;z-index:90;background:rgba(4,20,36,.62);display:grid;place-items:center;padding:18px}
+#saveSheet[hidden]{display:none}
+.sheet-card{background:var(--surface);color:var(--ink);border-radius:22px;padding:20px;max-width:440px;width:100%;
+  box-shadow:0 18px 50px rgba(0,0,0,.4);text-align:center}
+.sheet-card h2{margin:0 0 8px;font-size:1.15rem;font-weight:900}
+.sheet-card p{margin:.4rem 0;color:var(--muted);line-height:1.8}
+.sheet-file{font-weight:800;color:var(--ink)!important;word-break:break-word;background:var(--surface2);
+  border-radius:12px;padding:.6rem .8rem}
+.sheet-btn{display:block;background:var(--cyan);color:#fff;text-decoration:none;font-weight:900;font-size:1.05rem;
+  border-radius:16px;padding:1rem;margin:14px 0 10px;min-height:56px}
+.sheet-card button{width:100%}
 .subbar{display:none;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;background:var(--surface);
   border:1px solid var(--line);border-radius:16px;padding:12px}
 .subbar.show{display:flex}
@@ -192,7 +210,7 @@ details.panel b{color:var(--ink)}
       <button class="btn-primary grow" id="pdfVisibleBtn" type="button">تصدير المعروض PDF</button>
       <button class="btn-gold grow" id="pdfSelBtn" type="button">تصدير المحدّد PDF</button>
     </div>
-    <p class="hint">ملف PDF بلا علامة مائية، بترتيب الصفحات الظاهر هنا. استخدم سهمَي التقديم والتأخير على كل صفحة لترتيبها.</p>
+    <p class="hint">ملف PDF بلا علامة مائية، بترتيب الصفحات الظاهر هنا. على الآيفون: بعد ضغط «تصدير PDF» اختر «حفظ في الملفات» من قائمة المشاركة لحفظ الملف على جهازك. ولتسطيح صفحة مائلة: افتحها ثم اضغط «تسطيح الصفحة تلقائياً».</p>
   </section>
 
   <details class="panel">
@@ -210,7 +228,7 @@ details.panel b{color:var(--ink)}
     <summary>ما يستطيع هذا الماسح فعله — وحدوده</summary>
     <ul>
       <li><b>يعمل كاملاً:</b> التصوير والاستيراد، المجلدات، التحسين، الأبيض والأسود، التدوير، تقسيم الصفحتين (اليمنى أولاً للكتب العربية)، استخراج النص بالعربية والفرنسية والإنجليزية، القراءة الصوتية، والتصدير PDF وJPG وWord وTXT.</li>
-      <li><b>تقريبي:</b> «تصحيح المنظور» يسطّح الصفحة بضبط الزوايا الأربع يدوياً، وإخفاء الأصابع يتم بالممحاة اليدوية — وليس بنماذج ذكاء اصطناعي كما في التطبيقات الأصلية.</li>
+      <li><b>تقريبي:</b> «تسطيح الصفحة تلقائياً» يكتشف أركان الصفحة ويصحّح منظورها ويقصّ الخلفية حولها، ويمكنك تعديل الزوايا يدوياً إن أخطأ الاكتشاف. هذا تسطيح للمنظور، ولا يزيل تماماً انحناء الورق قرب كعب الكتاب كما تفعل نماذج الذكاء الاصطناعي في التطبيقات الأصلية. وإخفاء الأصابع يتم بالممحاة اليدوية.</li>
       <li><b>غير ممكن في نسخة الويب:</b> الالتقاط التلقائي المستمر عند تقليب الصفحات؛ صوّر كل صفحة بضغطة واحدة.</li>
     </ul>
   </details>
@@ -236,13 +254,20 @@ details.panel b{color:var(--ink)}
       </div>
     </div>
 
+    <div class="flatten-box">
+      <div class="row">
+        <button class="grow" id="flattenBtn" type="button">تسطيح الصفحة تلقائياً</button>
+        <button class="grow" id="perspBtn" type="button">ضبط الزوايا يدوياً</button>
+      </div>
+      <p>يكتشف التطبيق أركان الصفحة، يصحّح ميلانها ومنظورها، يقصّ الخلفية حولها، ثم يحسّنها ويحفظها — فتظهر مسطّحة في ملف PDF. إن لم يتأكد من الأركان سيعرضها لك لتعديلها يدوياً. ملاحظة: هذا تسطيح للمنظور، ولا يزيل تماماً انحناء الورق قرب كعب الكتاب.</p>
+    </div>
+
     <div class="toolgrid" role="group" aria-label="أدوات التحسين">
       <button type="button" data-tool="enhance">تحسين تلقائي</button>
       <button type="button" data-tool="gray">رمادي</button>
       <button type="button" data-tool="bw">أبيض وأسود</button>
       <button type="button" data-tool="sharpen">زيادة الحدّة</button>
       <button type="button" data-tool="rotate">تدوير ٩٠°</button>
-      <button type="button" data-tool="perspective" id="perspBtn">تصحيح المنظور</button>
       <button type="button" data-tool="split">تقسيم صفحتين</button>
       <button type="button" data-tool="eraser" id="eraserBtn">ممحاة الأصابع</button>
       <button type="button" data-tool="pen" id="penBtn">قلم / توقيع</button>
@@ -284,6 +309,17 @@ details.panel b{color:var(--ink)}
   </div>
 </div>
 
+<!-- iOS save fallback: a real link the user taps when file sharing is unavailable -->
+<div id="saveSheet" hidden role="dialog" aria-modal="true" aria-label="حفظ الملف">
+  <div class="sheet-card">
+    <h2>حفظ الملف على الآيفون</h2>
+    <p>اضغط الزر التالي لفتح الملف، ثم اضغط زر <b>المشاركة</b> واختر <b>«حفظ في الملفات»</b> لحفظه على جهازك.</p>
+    <p class="sheet-file" id="saveSheetName"></p>
+    <a class="sheet-btn" id="saveSheetLink" href="#" download target="_blank" rel="noopener">فتح / حفظ الملف</a>
+    <button id="saveSheetClose" type="button">إغلاق</button>
+  </div>
+</div>
+
 <div id="status" role="status" aria-live="polite"></div>
 <script>
 "use strict";
@@ -295,16 +331,28 @@ var statusTimer=null;
 function toast(msg,isErr,sticky){
   var s=$("status"); s.textContent=msg; s.className="show"+(isErr?" err":"");
   clearTimeout(statusTimer);
-  // Error explanations stay long enough to read; tap the toast to dismiss it.
-  if(!sticky) statusTimer=setTimeout(function(){s.className=""},isErr?14000:3800);
+  // Explanations stay long enough to read; tap the toast to dismiss it.
+  if(!sticky) statusTimer=setTimeout(function(){s.className=""},
+    isErr?14000:Math.max(3800,Math.min(10000,msg.length*75)));
 }
 $("status").onclick=function(){clearTimeout(statusTimer);this.className=""};
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-/* Downloads. Inside the Android app (WebView) blob-URL anchor downloads do
-   not work, so when the native AndroidBridge is present every file (PDF,
-   JPG, TXT, Word) is handed to it as base64 for saving to the device.
-   In a normal browser (iPhone Safari included) the anchor path is used. */
+/* Downloads (PDF, JPG, TXT, Word) — three paths, in order:
+   1. Android app (WebView): blob-URL anchor downloads do not work there, so
+      when the native AndroidBridge is present the file is handed to it as
+      base64 for saving to the device Downloads folder.
+   2. iPhone/iPad (Safari and the installed PWA): iOS ignores the anchor
+      `download` attribute for blob URLs and merely opens the blob — the user
+      sees a "link", not a saveable file. The saveable-file path on iOS is
+      the Web Share API with a real File: the share sheet offers
+      "Save to Files". navigator.share must be called synchronously inside
+      the tap handler, so nothing async may precede it on this path.
+      If file sharing is unavailable (older iOS / in-app webview) or fails,
+      an in-page save sheet shows a real link to tap, then share → save.
+   3. Everywhere else: the classic blob-URL anchor download.
+   download() always resolves to a status string:
+   "bridge" | "shared" | "cancelled" | "sheet" | "downloaded" | "failed". */
 function blobToBase64(blob){
   function fromBuffer(buf){
     var bytes=new Uint8Array(buf),parts=[],CHUNK=32766; // multiple of 3: no mid-string padding
@@ -331,19 +379,106 @@ function mimeFor(name,blob){
     txt:"text/plain;charset=utf-8",doc:"application/msword"}[(ext||"").toLowerCase()]
     ||"application/octet-stream";
 }
+function safeFileName(name){
+  var clean=String(name||"ملف").replace(/[\\\/:*?"<>|\u0000-\u001f]/g,"-")
+    .replace(/\s+/g," ").trim().replace(/^\.+|\.+$/g,"");
+  if(!clean)clean="ملف";
+  if(clean.length>90){
+    var dot=clean.lastIndexOf("."),ext=dot>0?clean.slice(dot):"";
+    clean=clean.slice(0,90-ext.length).trim()+ext;
+  }
+  return clean;
+}
+/*__PURE_DOWNLOAD_START__*/
+function isIOSDevice(){
+  var ua=navigator.userAgent||"";
+  return /iPhone|iPad|iPod/.test(ua)
+    ||((navigator.platform==="MacIntel"||/Macintosh/.test(ua))
+       &&(navigator.maxTouchPoints||0)>1); // iPad reporting a desktop UA
+}
+function canShareFile(file){
+  try{
+    return !!(navigator.share&&navigator.canShare
+      &&navigator.canShare({files:[file]}));
+  }catch(e){return false}
+}
+function chooseDownloadMethod(file){
+  if(window.AndroidBridge&&typeof window.AndroidBridge.saveBase64==="function")
+    return "bridge";
+  if(isIOSDevice())return canShareFile(file)?"share":"sheet";
+  return "anchor";
+}
+function shareFile(file){
+  // Resolves "shared", "cancelled" (user dismissed the sheet — not an
+  // error), or "failed" (caller falls back to the save sheet).
+  return navigator.share({files:[file]}).then(function(){return "shared"})
+    .catch(function(err){
+      return err&&err.name==="AbortError"?"cancelled":"failed";
+    });
+}
+/*__PURE_DOWNLOAD_END__*/
+function makeFile(blob,name){
+  try{
+    return new File([blob],name,{type:mimeFor(name,blob),lastModified:Date.now()});
+  }catch(e){
+    try{blob.name=name}catch(e2){}
+    return blob;
+  }
+}
+var currentSaveUrl=null;
+function showSaveSheet(blob,name){
+  if(currentSaveUrl)URL.revokeObjectURL(currentSaveUrl);
+  currentSaveUrl=URL.createObjectURL(blob);
+  var link=$("saveSheetLink");
+  link.href=currentSaveUrl; link.download=name;
+  $("saveSheetName").textContent=name;
+  $("saveSheet").hidden=false;
+  link.focus();
+  return "sheet";
+}
+$("saveSheetClose").onclick=function(){
+  $("saveSheet").hidden=true;
+  if(currentSaveUrl){URL.revokeObjectURL(currentSaveUrl);currentSaveUrl=null}
+};
+function reportDownload(status,readyMsg){
+  if(status==="shared")
+    toast(readyMsg+" — إذا اخترت «حفظ في الملفات» ستجده في تطبيق «الملفات».");
+  else if(status==="cancelled")
+    toast("أُلغي الحفظ — لم يُحفظ الملف بعد.");
+  else if(status==="downloaded"||status==="bridge")
+    toast(readyMsg+" — حُفظ على الجهاز.");
+  // "sheet": the save sheet itself explains the next step.
+  // "failed": an error toast was already shown.
+}
 function download(blob,name){
-  var bridge=window.AndroidBridge;
-  if(bridge&&typeof bridge.saveBase64==="function"){
-    blobToBase64(blob).then(function(base64){
-      bridge.saveBase64(name,mimeFor(name,blob),base64);
+  name=safeFileName(name);
+  var file=makeFile(blob,name);
+  var method=chooseDownloadMethod(file);
+  if(method==="bridge"){
+    return blobToBase64(blob).then(function(base64){
+      window.AndroidBridge.saveBase64(name,mimeFor(name,blob),base64);
+      return "bridge";
     }).catch(function(){
       toast("تعذّر حفظ الملف على الجهاز. حاول مجدداً.",true);
+      return "failed";
     });
-    return;
   }
-  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
+  if(method==="share"){
+    // Synchronous up to navigator.share: keeps the tap's user activation.
+    return shareFile(file).then(function(status){
+      return status==="failed"?showSaveSheet(blob,name):status;
+    });
+  }
+  if(method==="sheet")return Promise.resolve(showSaveSheet(blob,name));
+  try{
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
+    return Promise.resolve("downloaded");
+  }catch(e){
+    toast("تعذّر تنزيل الملف. حاول مجدداً.",true);
+    return Promise.resolve("failed");
+  }
 }
 function dataUrlToBlob(d){var p=d.split(","),b=atob(p[1]),u=new Uint8Array(b.length);
   for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i); return new Blob([u],{type:"image/jpeg"})}
@@ -630,12 +765,12 @@ $("selNoneBtn").onclick=function(){selected={};render()};
 </script>
 <script>
 /* ---------- Editor ---------- */
-var ed={id:null,original:null,mode:null,brushKind:null};
+var ed={id:null,original:null,mode:null,brushKind:null,autoSaved:false};
 var cv=$("edCanvas"),ctx=cv.getContext("2d",{willReadFrequently:true});
 function pageById(id){return pages.find(function(p){return p.id===id})}
 function openEditor(id){
   var p=pageById(id); if(!p)return;
-  ed.id=id; ed.original=p.dataUrl; setMode(null);
+  ed.id=id; ed.original=p.dataUrl; ed.autoSaved=false; setMode(null);
   $("edTitle").textContent="تحرير — "+p.folder;
   $("ocrText").value=p.ocr||"";
   loadImage(p.dataUrl).then(function(img){
@@ -654,18 +789,33 @@ function closeEditor(){
   ed.id=null;
 }
 $("edClose").onclick=closeEditor;
+function saveEditorPage(){
+  var p=pageById(ed.id); if(!p)return Promise.resolve(false);
+  p.dataUrl=cv.toDataURL("image/jpeg",0.9); p.w=cv.width; p.h=cv.height;
+  p.ocr=$("ocrText").value;
+  return persist(p).then(function(saved){render();return saved});
+}
 $("edRestore").onclick=function(){
   if(!ed.original)return;
   loadImage(ed.original).then(function(img){
     cv.width=img.naturalWidth;cv.height=img.naturalHeight;ctx.drawImage(img,0,0);
-    setMode(null);toast("استُرجعت الصورة الأصلية (لم تُحفظ بعد).");
+    setMode(null);
+    if(ed.autoSaved){
+      // Flattening auto-saved, so restoring must auto-save too, otherwise
+      // the flattened version would still be what PDF export uses.
+      ed.autoSaved=false;
+      saveEditorPage().then(function(saved){
+        toast(saved?"استُرجعت الصورة الأصلية وحُفظت.":"استُرجعت الصورة الأصلية، لكن تعذّر حفظها — اضغط «حفظ».",!saved);
+      });
+    }else toast("استُرجعت الصورة الأصلية (لم تُحفظ بعد).");
   });
 };
 $("edSave").onclick=function(){
-  var p=pageById(ed.id); if(!p)return;
-  p.dataUrl=cv.toDataURL("image/jpeg",0.9); p.w=cv.width; p.h=cv.height;
-  p.ocr=$("ocrText").value;
-  persist(p).then(function(){render();toast("حُفظت الصفحة.");closeEditor()});
+  if(!pageById(ed.id))return;
+  saveEditorPage().then(function(saved){
+    if(saved){toast("حُفظت الصفحة.");closeEditor()}
+    else toast("تعذّر حفظ الصفحة على الجهاز — قد تكون مساحة التخزين ممتلئة.",true);
+  });
 };
 function setMode(mode){
   ed.mode=mode;
@@ -751,12 +901,282 @@ document.querySelectorAll("[data-tool]").forEach(function(btn){
     else if(t==="sharpen"){fSharpen();toast("زادت الحدّة. اضغط «حفظ» للاحتفاظ بها.")}
     else if(t==="rotate"){setMode(null);fRotate();toast("دُوّرت الصفحة. اضغط «حفظ» للاحتفاظ بها.")}
     else if(t==="split"){setMode(null);fSplit()}
-    else if(t==="perspective"){startPerspective()}
     else if(t==="eraser"){startBrush("eraser")}
     else if(t==="pen"){startBrush("pen")}
-    else if(t==="jpg"){download(dataUrlToBlob(cv.toDataURL("image/jpeg",0.92)),"صفحة-ممسوحة.jpg");toast("نُزّلت الصفحة بصيغة JPG.")}
+    else if(t==="jpg"){
+      download(dataUrlToBlob(cv.toDataURL("image/jpeg",0.92)),"صفحة-ممسوحة.jpg")
+        .then(function(status){reportDownload(status,"صورة JPG جاهزة")});
+    }
   };
 });
+
+/* ---------- Page flattening ----------
+   One tap: detect the page corners on a downscaled copy (contrast-based:
+   several thresholds, both polarities, largest blob, convex hull,
+   quadrilateral approximation), then warp with a homography, enhance, and
+   auto-save so PDF export uses the flattened page. When detection is not
+   confident, fall back to draggable corners pre-positioned on the best
+   candidate so the user can adjust and confirm. This is perspective
+   flattening — it does not remove paper curl near a book spine. */
+/*__PURE_DETECT_START__*/
+function detectPageCorners(img){
+  if(!img||!img.data||img.width<40||img.height<40)return null;
+  var w=img.width,h=img.height,data=img.data,n=w*h,i,x,y;
+  var gray=new Float32Array(n);
+  for(i=0;i<n;i++)gray[i]=0.299*data[i*4]+0.587*data[i*4+1]+0.114*data[i*4+2];
+  function blur(src){ // separable 3x3 box blur
+    var tmp=new Float32Array(n),out=new Float32Array(n),xx,yy,row;
+    for(yy=0;yy<h;yy++){
+      row=yy*w;
+      for(xx=0;xx<w;xx++){
+        var xm=xx>0?xx-1:0,xp=xx<w-1?xx+1:w-1;
+        tmp[row+xx]=(src[row+xm]+src[row+xx]+src[row+xp])/3;
+      }
+    }
+    for(yy=0;yy<h;yy++){
+      var ym=(yy>0?yy-1:0)*w,yp=(yy<h-1?yy+1:h-1)*w;
+      row=yy*w;
+      for(xx=0;xx<w;xx++)out[row+xx]=(tmp[ym+xx]+tmp[row+xx]+tmp[yp+xx])/3;
+    }
+    return out;
+  }
+  gray=blur(blur(gray));
+  var hist=new Array(256).fill(0),sumAll=0;
+  for(i=0;i<n;i++){var g=Math.max(0,Math.min(255,Math.round(gray[i])));hist[g]++;sumAll+=g}
+  var mean=sumAll/n,totalVar=0;
+  for(i=0;i<256;i++)totalVar+=(i-mean)*(i-mean)*hist[i];
+  totalVar/=n;
+  if(totalVar<60)return null; // near-uniform image: no page outline to find
+  // Otsu threshold + separability (eta), plus percentile thresholds so a
+  // page that differs only slightly from a bright desk can still separate.
+  var sumB=0,wB=0,bestBetween=-1,otsu=128;
+  for(i=0;i<256;i++){
+    wB+=hist[i];if(!wB)continue;
+    var wF=n-wB;if(!wF)break;
+    sumB+=i*hist[i];
+    var mB=sumB/wB,mF=(sumAll-sumB)/wF;
+    var between=wB*wF*(mB-mF)*(mB-mF)/(n*n);
+    if(between>bestBetween){bestBetween=between;otsu=i}
+  }
+  var eta=bestBetween/totalVar;
+  function percentile(p){
+    var target=n*p,acc=0;
+    for(var k=0;k<256;k++){acc+=hist[k];if(acc>=target)return k}
+    return 255;
+  }
+  var thresholds=[];
+  [otsu,Math.round(mean),percentile(.2),percentile(.4),percentile(.6),percentile(.8)]
+    .forEach(function(t){
+      if(t>4&&t<251&&!thresholds.some(function(u){return Math.abs(u-t)<5}))
+        thresholds.push(t);
+    });
+  function polygonArea(pts){
+    var a=0;
+    for(var k=0;k<pts.length;k++){
+      var p=pts[k],q=pts[(k+1)%pts.length];a+=p.x*q.y-q.x*p.y;
+    }
+    return Math.abs(a)/2;
+  }
+  function approxQuad(hull){
+    function extremeQuad(pts){
+      var idx={tl:0,tr:0,br:0,bl:0};
+      pts.forEach(function(p,k){
+        if(p.x+p.y<pts[idx.tl].x+pts[idx.tl].y)idx.tl=k;
+        if(p.x+p.y>pts[idx.br].x+pts[idx.br].y)idx.br=k;
+        if(p.x-p.y>pts[idx.tr].x-pts[idx.tr].y)idx.tr=k;
+        if(p.x-p.y<pts[idx.bl].x-pts[idx.bl].y)idx.bl=k;
+      });
+      var seen={},out=[];
+      ["tl","tr","br","bl"].forEach(function(key){
+        if(!seen[idx[key]]){seen[idx[key]]=1;out.push(pts[idx[key]])}
+      });
+      return out.length===4?out:null;
+    }
+    var per=0;
+    for(var k=0;k<hull.length;k++){
+      var p=hull[k],q=hull[(k+1)%hull.length];
+      per+=Math.hypot(p.x-q.x,p.y-q.y);
+    }
+    var aIdx=0;
+    hull.forEach(function(p,k){if(p.x+p.y<hull[aIdx].x+hull[aIdx].y)aIdx=k});
+    var bIdx=aIdx,bestD=-1;
+    hull.forEach(function(p,k){
+      var d=(p.x-hull[aIdx].x)*(p.x-hull[aIdx].x)+(p.y-hull[aIdx].y)*(p.y-hull[aIdx].y);
+      if(d>bestD){bestD=d;bIdx=k}
+    });
+    if(aIdx===bIdx)return extremeQuad(hull);
+    function chain(from,to){
+      var out=[],k=from;
+      while(true){out.push(hull[k]);if(k===to)break;k=(k+1)%hull.length}
+      return out;
+    }
+    function dp(pts,eps){ // Douglas-Peucker, index-based (no array copies)
+      if(pts.length<=2)return pts.slice();
+      var keep=new Array(pts.length).fill(false);
+      keep[0]=keep[pts.length-1]=true;
+      var stack=[[0,pts.length-1]];
+      while(stack.length){
+        var seg=stack.pop(),a=seg[0],b=seg[1];
+        if(b<=a+1)continue;
+        var first=pts[a],last=pts[b];
+        var dx=last.x-first.x,dy=last.y-first.y,len=Math.hypot(dx,dy)||1;
+        var maxD=-1,maxI=-1;
+        for(var k=a+1;k<b;k++){
+          var d=Math.abs(dy*pts[k].x-dx*pts[k].y+last.x*first.y-last.y*first.x)/len;
+          if(d>maxD){maxD=d;maxI=k}
+        }
+        if(maxD>eps){keep[maxI]=true;stack.push([a,maxI],[maxI,b])}
+      }
+      return pts.filter(function(_,k){return keep[k]});
+    }
+    var c1=chain(aIdx,bIdx),c2=chain(bIdx,aIdx);
+    var lo=0,hi=per*0.25;
+    for(var iter=0;iter<20;iter++){
+      var eps=(lo+hi)/2;
+      var quad=dp(c1,eps).slice(0,-1).concat(dp(c2,eps).slice(0,-1));
+      if(quad.length===4)return quad;
+      if(quad.length>4)lo=eps;else hi=eps;
+    }
+    return extremeQuad(hull);
+  }
+  function evaluateMask(mask){
+    // Dilate by 1px so text holes / spine shadow do not split the page.
+    var dil=new Uint8Array(n);
+    for(y=0;y<h;y++)for(x=0;x<w;x++){
+      if(!mask[y*w+x])continue;
+      for(var dy=-1;dy<=1;dy++){
+        var cy=y+dy;if(cy<0||cy>=h)continue;
+        for(var dx=-1;dx<=1;dx++){
+          var cx=x+dx;if(cx>=0&&cx<w)dil[cy*w+cx]=1;
+        }
+      }
+    }
+    var visited=new Uint8Array(n),bestPts=null,bestSize=0;
+    var stackBuf=new Int32Array(n),ptsBuf=new Int32Array(n);
+    for(i=0;i<n;i++){
+      if(!dil[i]||visited[i])continue;
+      var sp=0,pc=0;stackBuf[sp++]=i;visited[i]=1;
+      while(sp>0){
+        var idx=stackBuf[--sp];ptsBuf[pc++]=idx;
+        var px=idx%w,py=(idx/w)|0;
+        if(px>0&&dil[idx-1]&&!visited[idx-1]){visited[idx-1]=1;stackBuf[sp++]=idx-1}
+        if(px<w-1&&dil[idx+1]&&!visited[idx+1]){visited[idx+1]=1;stackBuf[sp++]=idx+1}
+        if(py>0&&dil[idx-w]&&!visited[idx-w]){visited[idx-w]=1;stackBuf[sp++]=idx-w}
+        if(py<h-1&&dil[idx+w]&&!visited[idx+w]){visited[idx+w]=1;stackBuf[sp++]=idx+w}
+      }
+      if(pc>bestSize){bestSize=pc;bestPts=ptsBuf.slice(0,pc)}
+    }
+    if(!bestPts||bestSize<n*0.07)return null;
+    // Hull candidates: row/column extremes of the blob.
+    var rowMin=new Array(h).fill(Infinity),rowMax=new Array(h).fill(-Infinity);
+    var colMin=new Array(w).fill(Infinity),colMax=new Array(w).fill(-Infinity);
+    bestPts.forEach(function(idx){
+      var px=idx%w,py=(idx/w)|0;
+      if(px<rowMin[py])rowMin[py]=px;
+      if(px>rowMax[py])rowMax[py]=px;
+      if(py<colMin[px])colMin[px]=py;
+      if(py>colMax[px])colMax[px]=py;
+    });
+    var candMap={},cand=[];
+    function addCand(px,py){
+      var key=px+","+py;
+      if(!candMap[key]){candMap[key]=1;cand.push({x:px,y:py})}
+    }
+    for(y=0;y<h;y++)if(rowMax[y]>-Infinity){addCand(rowMin[y],y);addCand(rowMax[y],y)}
+    for(x=0;x<w;x++)if(colMax[x]>-Infinity){addCand(x,colMin[x]);addCand(x,colMax[x])}
+    cand.sort(function(a,b){return a.x-b.x||a.y-b.y});
+    function cross(o,a,b){return (a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x)}
+    var lower=[],upper=[];
+    cand.forEach(function(p){
+      while(lower.length>=2&&cross(lower[lower.length-2],lower[lower.length-1],p)<=0)lower.pop();
+      lower.push(p);
+    });
+    for(i=cand.length-1;i>=0;i--){
+      var p=cand[i];
+      while(upper.length>=2&&cross(upper[upper.length-2],upper[upper.length-1],p)<=0)upper.pop();
+      upper.push(p);
+    }
+    var hull=lower.slice(0,-1).concat(upper.slice(0,-1));
+    if(hull.length<4)return null;
+    var quad=approxQuad(hull);
+    if(!quad||quad.length!==4)return null;
+    // Order as TL, TR, BR, BL (page assumed roughly upright in the photo).
+    var order={tl:0,tr:0,br:0,bl:0};
+    quad.forEach(function(p,k){
+      if(p.x+p.y<quad[order.tl].x+quad[order.tl].y)order.tl=k;
+      if(p.x+p.y>quad[order.br].x+quad[order.br].y)order.br=k;
+      if(p.x-p.y>quad[order.tr].x-quad[order.tr].y)order.tr=k;
+      if(p.x-p.y<quad[order.bl].x-quad[order.bl].y)order.bl=k;
+    });
+    var seenIdx={};
+    [order.tl,order.tr,order.br,order.bl].forEach(function(k){seenIdx[k]=1});
+    if(Object.keys(seenIdx).length!==4)return null;
+    var ordered=[quad[order.tl],quad[order.tr],quad[order.br],quad[order.bl]];
+    var quadArea=polygonArea(ordered),hullArea=polygonArea(hull);
+    if(quadArea<=0)return null;
+    var areaRatio=quadArea/n;
+    var fill=Math.min(1,bestSize/quadArea);
+    var hullRatio=Math.min(1,hullArea/quadArea);
+    var sides=[],minAngle=180,maxAngle=0;
+    for(i=0;i<4;i++){
+      var cur=ordered[i],nxt=ordered[(i+1)%4],prv=ordered[(i+3)%4];
+      sides.push(Math.hypot(nxt.x-cur.x,nxt.y-cur.y));
+      var v1x=prv.x-cur.x,v1y=prv.y-cur.y,v2x=nxt.x-cur.x,v2y=nxt.y-cur.y;
+      var cos=(v1x*v2x+v1y*v2y)/((Math.hypot(v1x,v1y)*Math.hypot(v2x,v2y))||1);
+      var ang=Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI;
+      if(ang<minAngle)minAngle=ang;
+      if(ang>maxAngle)maxAngle=ang;
+    }
+    var minSide=Math.min.apply(null,sides);
+    var xs=ordered.map(function(p){return p.x}),ys=ordered.map(function(p){return p.y});
+    var touchesAll=Math.min.apply(null,xs)<=2&&Math.max.apply(null,xs)>=w-3
+      &&Math.min.apply(null,ys)<=2&&Math.max.apply(null,ys)>=h-3;
+    // Loose gate: plausible candidate worth pre-positioning manual corners.
+    if(areaRatio<0.07||areaRatio>0.995||fill<0.38||hullRatio<0.72
+      ||minSide<Math.min(w,h)*0.16)return null;
+    var ok=areaRatio>=0.14&&areaRatio<=0.985&&fill>=0.55&&hullRatio>=0.82
+      &&minAngle>=28&&maxAngle<=152&&eta>=0.20&&!touchesAll;
+    var score=fill*2+hullRatio-Math.abs(areaRatio-0.62)*1.5-(touchesAll?1:0);
+    return {
+      corners:ordered.map(function(p){
+        return {x:Math.max(0,Math.min(1,p.x/(w-1))),
+                y:Math.max(0,Math.min(1,p.y/(h-1)))};
+      }),
+      ok:ok,areaRatio:areaRatio,fillRatio:fill,score:score
+    };
+  }
+  var best=null;
+  for(var ti=0;ti<thresholds.length;ti++){
+    var t=thresholds[ti];
+    [1,0].forEach(function(bright){
+      var mask=new Uint8Array(n);
+      for(var k=0;k<n;k++)mask[k]=(bright?gray[k]>t:gray[k]<=t)?1:0;
+      var cand=evaluateMask(mask);
+      if(!cand)return;
+      if(!best||(cand.ok&&!best.ok)
+        ||(cand.ok===best.ok&&cand.score>best.score))best=cand;
+    });
+    // Otsu (first threshold) with a confident, page-sized candidate is
+    // enough; trying every threshold would freeze the phone for seconds.
+    if(ti===0&&best&&best.ok&&best.fillRatio>=0.75
+      &&best.areaRatio>=0.30&&best.areaRatio<=0.88)break;
+  }
+  return best;
+}
+/*__PURE_DETECT_END__*/
+function defaultCorners(){
+  return [{x:.06,y:.06},{x:.94,y:.06},{x:.94,y:.94},{x:.06,y:.94}];
+}
+function detectCornersFromCanvas(){
+  var maxDim=320,scale=Math.min(1,maxDim/Math.max(cv.width,cv.height));
+  var w=Math.max(40,Math.round(cv.width*scale));
+  var h=Math.max(40,Math.round(cv.height*scale));
+  var c=document.createElement("canvas");c.width=w;c.height=h;
+  var cx=c.getContext("2d",{willReadFrequently:true});
+  cx.drawImage(cv,0,0,w,h);
+  try{return detectPageCorners(cx.getImageData(0,0,w,h))}
+  catch(e){return null}
+}
 
 /* Perspective correction: draggable corners + homography warp */
 var corners=[{x:.06,y:.06},{x:.94,y:.06},{x:.94,y:.94},{x:.06,y:.94}]; // TL TR BR BL (visual)
@@ -783,10 +1203,34 @@ function drawCorners(){
   });
 }
 function startPerspective(){
-  corners=[{x:.06,y:.06},{x:.94,y:.06},{x:.94,y:.94},{x:.06,y:.94}];
-  setMode("perspective");drawCorners();
-  toast("اسحب الزوايا الذهبية إلى أركان الصفحة، ثم اضغط «تطبيق التسطيح».");
+  if(ed.mode==="perspective"){
+    toast("حرّك الزوايا الذهبية إلى أركان الصفحة الحقيقية، ثم اضغط «تطبيق التسطيح».");
+    return;
+  }
+  toast("جارٍ اكتشاف أركان الصفحة…",false,true);
+  setTimeout(function(){
+    var det=detectCornersFromCanvas();
+    corners=(det&&det.areaRatio<0.99)?det.corners:defaultCorners();
+    setMode("perspective");drawCorners();
+    toast(det
+      ?"وُضعت الزوايا الذهبية على أركان الصفحة المكتشفة — عدّلها إن لزم ثم اضغط «تطبيق التسطيح»."
+      :"حرّك الزوايا الذهبية إلى أركان الصفحة الحقيقية، ثم اضغط «تطبيق التسطيح».");
+  },40);
 }
+$("perspBtn").onclick=startPerspective;
+$("flattenBtn").onclick=function(){
+  if(ed.mode==="perspective"){applyFlatten(corners);return}
+  toast("جارٍ اكتشاف أركان الصفحة وتسطيحها…",false,true);
+  setTimeout(function(){
+    var det=detectCornersFromCanvas();
+    if(det&&det.ok){applyFlatten(det.corners);return}
+    // Not confident: show draggable corners pre-positioned on the best
+    // candidate (or a default inset) so the user adjusts and confirms.
+    corners=(det&&det.areaRatio<0.99)?det.corners:defaultCorners();
+    setMode("perspective");drawCorners();
+    toast("لم أتأكد من أركان الصفحة تلقائياً. حرّك الزوايا الذهبية إلى أركان الصفحة الحقيقية ثم اضغط «تطبيق التسطيح».");
+  },40);
+};
 $("perspCancel").onclick=function(){setMode(null)};
 function solveLinear(A,b){
   var n=b.length,M=A.map(function(row,i){return row.concat([b[i]])});
@@ -800,9 +1244,14 @@ function solveLinear(A,b){
   }
   return M.map(function(row,i){return row[n]/row[i]});
 }
-$("perspApply").onclick=function(){
+function applyWarp(normCorners){
   var sw=cv.width,sh=cv.height;
-  var src=corners.map(function(c){return{x:c.x*sw,y:c.y*sh}});
+  var src=normCorners.map(function(c){return{x:c.x*sw,y:c.y*sh}});
+  var shoelace=0;
+  for(var i=0;i<4;i++){
+    var p=src[i],q=src[(i+1)%4];shoelace+=p.x*q.y-q.x*p.y;
+  }
+  if(Math.abs(shoelace)/2<sw*sh*0.03)return false; // corners too close together
   function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
   var outW=Math.round(Math.max(dist(src[0],src[1]),dist(src[3],src[2])));
   var outH=Math.round(Math.max(dist(src[0],src[3]),dist(src[1],src[2])));
@@ -810,32 +1259,65 @@ $("perspApply").onclick=function(){
   outW=Math.max(50,Math.round(outW*sc));outH=Math.max(50,Math.round(outH*sc));
   var dst=[{x:0,y:0},{x:outW-1,y:0},{x:outW-1,y:outH-1},{x:0,y:outH-1}];
   var A=[],b=[];
-  for(var i=0;i<4;i++){
+  for(i=0;i<4;i++){
     var x=dst[i].x,y=dst[i].y,u=src[i].x,v=src[i].y;
     A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);
     A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);
   }
-  var h=solveLinear(A,b);
-  if(!h){toast("تعذّر التسطيح — حرّك الزوايا قليلاً وحاول مجدداً.",true);return}
-  var srcData=ctx.getImageData(0,0,sw,sh),sd=srcData.data;
+  var hm=solveLinear(A,b);
+  if(!hm)return false;
+  var sd=ctx.getImageData(0,0,sw,sh).data;
   var out=document.createElement("canvas");out.width=outW;out.height=outH;
   var octx=out.getContext("2d"),od=octx.createImageData(outW,outH),oa=od.data;
-  for(var oy=0;oy<outH;oy++)for(var ox=0;ox<outW;ox++){
-    var den=h[6]*ox+h[7]*oy+1;
-    var sx=(h[0]*ox+h[1]*oy+h[2])/den, sy=(h[3]*ox+h[4]*oy+h[5])/den;
-    var x0=Math.floor(sx),y0=Math.floor(sy),fx=sx-x0,fy=sy-y0,oi=(oy*outW+ox)*4;
-    for(var c=0;c<3;c++){
-      function px(xx,yy){xx=Math.max(0,Math.min(sw-1,xx));yy=Math.max(0,Math.min(sh-1,yy));
-        return sd[(yy*sw+xx)*4+c]}
-      oa[oi+c]=px(x0,y0)*(1-fx)*(1-fy)+px(x0+1,y0)*fx*(1-fy)+px(x0,y0+1)*(1-fx)*fy+px(x0+1,y0+1)*fx*fy;
+  // Bilinear sampling of the homography, inlined: the previous per-pixel
+  // helper-function version could freeze Safari on full-size photos.
+  for(var oy=0;oy<outH;oy++){
+    var nx=hm[1]*oy+hm[2],ny=hm[4]*oy+hm[5],den=hm[7]*oy+1;
+    for(var ox=0;ox<outW;ox++){
+      var sx=nx/den,sy=ny/den;
+      nx+=hm[0];ny+=hm[3];den+=hm[6];
+      if(sx<0)sx=0;else if(sx>sw-1)sx=sw-1;
+      if(sy<0)sy=0;else if(sy>sh-1)sy=sh-1;
+      var x0=Math.floor(sx),y0=Math.floor(sy);
+      if(x0>=sw-1)x0=sw-2;
+      if(y0>=sh-1)y0=sh-2;
+      var fx=sx-x0,fy=sy-y0;
+      if(fx<0)fx=0;else if(fx>1)fx=1;
+      if(fy<0)fy=0;else if(fy>1)fy=1;
+      var i00=(y0*sw+x0)*4,i10=i00+4,i01=i00+sw*4,i11=i01+4;
+      var w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy;
+      var oi=(oy*outW+ox)*4;
+      oa[oi]=sd[i00]*w00+sd[i10]*w10+sd[i01]*w01+sd[i11]*w11;
+      oa[oi+1]=sd[i00+1]*w00+sd[i10+1]*w10+sd[i01+1]*w01+sd[i11+1]*w11;
+      oa[oi+2]=sd[i00+2]*w00+sd[i10+2]*w10+sd[i01+2]*w01+sd[i11+2]*w11;
+      oa[oi+3]=255;
     }
-    oa[oi+3]=255;
   }
   octx.putImageData(od,0,0);
   cv.width=outW;cv.height=outH;ctx.drawImage(out,0,0);
-  setMode(null);
-  toast("سُطّحت الصفحة. اضغط «حفظ» للاحتفاظ بالنتيجة.");
-};
+  return true;
+}
+function applyFlatten(normCorners){
+  var pts=normCorners.map(function(c){return{x:c.x,y:c.y}});
+  toast("جارٍ تسطيح الصفحة…",false,true);
+  setTimeout(function(){
+    if(!applyWarp(pts)){
+      toast("تعذّر التسطيح — حرّك الزوايا قليلاً بحيث تحيط بالصفحة ثم حاول مجدداً.",true);
+      return;
+    }
+    fEnhance();
+    setMode(null);
+    ed.autoSaved=true;
+    // Auto-save: the flattened page is what PDF export must use, even if
+    // the user closes the editor without pressing "حفظ".
+    saveEditorPage().then(function(saved){
+      toast(saved
+        ?"سُطّحت الصفحة وحُسّنت وحُفظت، وستظهر بهذا الشكل في ملف PDF. إن لم تكن النتيجة دقيقة اضغط «استرجاع الأصل» ثم «ضبط الزوايا يدوياً»."
+        :"سُطّحت الصفحة وحُسّنت، لكن تعذّر حفظها على الجهاز — اضغط «حفظ» قبل التصدير.",!saved);
+    });
+  },40);
+}
+$("perspApply").onclick=function(){applyFlatten(corners)};
 
 /* Brush: eraser (white) / pen */
 var bc=$("brushCanvas"),bctx=bc.getContext("2d"),drawing=false,lastPt=null;
@@ -922,8 +1404,8 @@ $("copyBtn").onclick=function(){
 $("txtBtn").onclick=function(){
   var t=$("ocrText").value;
   if(!t.trim()){toast("لا يوجد نص لتنزيله بعد.",true);return}
-  download(new Blob(["\ufeff"+t],{type:"text/plain;charset=utf-8"}),"نص-الصفحة.txt");
-  toast("نُزّل ملف TXT.");
+  download(new Blob(["\ufeff"+t],{type:"text/plain;charset=utf-8"}),"نص-الصفحة.txt")
+    .then(function(status){reportDownload(status,"ملف TXT جاهز")});
 };
 $("docBtn").onclick=function(){
   var t=$("ocrText").value;
@@ -933,8 +1415,8 @@ $("docBtn").onclick=function(){
     +'<body dir="rtl" style="font-family:Arial;font-size:14pt;line-height:1.9">'
     +t.split(/\n+/).map(function(par){return "<p>"+esc(par)+"</p>"}).join("")
     +"</body></html>";
-  download(new Blob(["\ufeff"+html],{type:"application/msword"}),"نص-الصفحة.doc");
-  toast("نُزّل ملف Word.");
+  download(new Blob(["\ufeff"+html],{type:"application/msword"}),"نص-الصفحة.doc")
+    .then(function(status){reportDownload(status,"ملف Word جاهز")});
 };
 $("speakBtn").onclick=function(){
   var t=$("ocrText").value.trim();
@@ -995,8 +1477,9 @@ function exportPDF(list,label){
   if(!list.length){toast("لا توجد صفحات للتصدير.",true);return}
   try{
     var name=(filter!=="__all__"&&label==="visible"?filter:"صفحات-ممسوحة")+".pdf";
-    download(buildPDF(list),name);
-    toast("نُزّل ملف PDF فيه "+list.length+" صفحة، بلا علامة مائية.");
+    download(buildPDF(list),name).then(function(status){
+      reportDownload(status,"ملف PDF جاهز: "+list.length+" صفحة، بلا علامة مائية");
+    });
   }catch(e){toast("تعذّر إنشاء ملف PDF.",true)}
 }
 $("pdfVisibleBtn").onclick=function(){exportPDF(visible(),"visible")};
